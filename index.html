@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopify Review Poster Generator</title>
+    <style>
+        body {
+            background-color: #121212 !important;
+            color: #ffffff !important;
+            font-family: Arial, sans-serif !important;
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: center !important;
+            min-height: 100vh !important;
+            margin: 0 !important;
+            padding: 20px !important;
+            box-sizing: border-box !important;
+        }
+        .container {
+            background-color: #1e1e1e !important;
+            padding: 25px !important;
+            border-radius: 12px !important;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5) !important;
+            width: 100% !important;
+            max-width: 450px !important;
+            margin-bottom: 20px !important;
+        }
+        h2 { text-align: center !important; color: #00e676 !important; margin-top: 0 !important; margin-bottom: 20px !important; }
+        .form-group { margin-bottom: 15px !important; }
+        label { display: block !important; margin-bottom: 5px !important; color: #aaa !important; font-size: 14px !important; }
+        input, textarea, select {
+            width: 100% !important;
+            padding: 12px !important;
+            background-color: #2a2a2a !important;
+            border: 1px solid #444 !important;
+            border-radius: 6px !important;
+            color: white !important;
+            box-sizing: border-box !important;
+            font-size: 15px !important;
+        }
+        input:focus, textarea:focus, select:focus { border-color: #00e676 !important; outline: none !important; }
+        button {
+            width: 100% !important;
+            padding: 14px !important;
+            background-color: #00e676 !important;
+            color: black !important;
+            border: none !important;
+            border-radius: 6px !important;
+            font-weight: bold !important;
+            font-size: 16px !important;
+            cursor: pointer !important;
+            margin-top: 10px !important;
+        }
+        button:hover { background-color: #00c864 !important; }
+        .preview-box {
+            width: 100% !important;
+            max-width: 450px !important;
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: center !important;
+            gap: 15px !important;
+            margin-top: 10px !important;
+        }
+        #outputImage {
+            width: 100% !important;
+            max-width: 450px !important;
+            border-radius: 8px !important;
+            border: 2px dashed #00e676 !important;
+            display: none !important;
+        }
+        .instruction {
+            color: #00e676 !important;
+            font-size: 14px !important;
+            font-weight: bold !important;
+            display: none !important;
+            text-align: center !important;
+        }
+        #hiddenCanvas { display: none !important; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Review Craft Tool</h2>
+    <div class="form-group">
+        <label>Customer Name:</label>
+        <input type="text" id="custName" value="Sarah M.">
+    </div>
+    <div class="form-group">
+        <label>Location:</label>
+        <input type="text" id="location" value="New York, USA">
+    </div>
+    <div class="form-group">
+        <label>Star Rating:</label>
+        <select id="stars">
+            <option value="5">5 Stars</option>
+            <option value="4">4 Stars</option>
+            <option value="3">3 Stars</option>
+        </select>
+    </div>
+    <div class="form-group">
+        <label>Review Headline:</label>
+        <input type="text" id="headline" value="Absolutely life-changing!">
+    </div>
+    <div class="form-group">
+        <label>Review Body:</label>
+        <textarea id="bodyText" rows="3">I've tried so many products but nothing comes close to this. The quality is exceptional!</textarea>
+    </div>
+    <button onclick="createPosterImage()">Convert to Image</button>
+</div>
+
+<div class="preview-box">
+    <p class="instruction" id="saveText">👇 اس تصویر پر اپنی انگلی دبا کر رکھیں اور Save Image پر کلک کریں:</p>
+    <img id="outputImage" alt="Generated Review Poster">
+</div>
+
+<canvas id="hiddenCanvas" width="500" height="350"></canvas>
+
+<script>
+function createPosterImage() {
+    const name = document.getElementById('custName').value || "Customer Name";
+    const loc = document.getElementById('location').value || "Location";
+    const starCount = parseInt(document.getElementById('stars').value);
+    const headline = document.getElementById('headline').value || "Headline";
+    const body = document.getElementById('bodyText').value || "Review content...";
+
+    const canvas = document.getElementById('hiddenCanvas');
+    const ctx = canvas.getContext('2d');
+
+    ctx.fillStyle = "#1a1a1a";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.strokeStyle = "#333333";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(1, 1, canvas.width - 2, canvas.height - 2);
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 20px Arial";
+    ctx.fillText(name, 30, 50);
+
+    ctx.fillStyle = "#00e676";
+    ctx.font = "bold 14px Arial";
+    ctx.fillText("✓ Verified Buyer", 30, 75);
+
+    ctx.fillStyle = "#ffb400";
+    ctx.font = "24px Arial";
+    const starsText = "★".repeat(starCount) + "☆".repeat(5 - starCount);
+    ctx.fillText(starsText, canvas.width - 160, 55);
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 18px Arial";
+    ctx.fillText(headline, 30, 125);
+
+    ctx.fillStyle = "#cccccc";
+    ctx.font = "15px Arial";
+    let words = body.split(' ');
+    let line = '';
+    let y = 160;
+    let maxWidth = canvas.width - 60;
+    let lineHeight = 22;
+
+    for(let n = 0; n < words.length; n++) {
+        let testLine = line + words[n] + ' ';
+        if (ctx.measureText(testLine).width > maxWidth && n > 0) {
+            ctx.fillText(line, 30, y);
+            line = words[n] + ' ';
+            y += lineHeight;
+        } else {
+            line = testLine;
+        }
+    }
+    ctx.fillText(line, 30, y);
+
+    ctx.fillStyle = "#888888";
+    ctx.font = "13px Arial";
+    ctx.fillText(loc, 30, canvas.height - 30);
+
+    const imgElement = document.getElementById('outputImage');
+    const saveText = document.getElementById('saveText');
+    imgElement.src = canvas.toDataURL("image/png");
+    imgElement.style.display = "block";
+    saveText.style.display = "block";
+    imgElement.scrollIntoView({ behavior: 'smooth' });
+}
+</script>
+
+</body>
+</html>
